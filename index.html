@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proteus Circuit Portfolio | MelyFaj</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .repo-link {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      transition: border-color 0.2s;
+    }
+
+    .repo-link:hover {
+      border-color: var(--accent);
+    }
+
+    .search-bar {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .search-bar:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .card-body {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      flex-grow: 1;
+    }
+
+    .file-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #0f172a;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.85rem;
+      word-break: break-all;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+
+    .download-btn:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Fullscreen image preview modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 100;
+      cursor: zoom-out;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal img {
+      max-width: 95%;
+      max-height: 90vh;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Proteus Circuit Design Portfolio</h1>
+      <p>
+        Analog and digital electronic circuit simulations built in Proteus Design Suite.
+        Click any preview to enlarge, or download the <code>.pdsprj</code> project file directly.
+      </p>
+      <a class="repo-link" href="https://github.com/MelyFaj/creations_in_Proteus" target="_blank" rel="noopener">
+        View Repository on GitHub &rarr;
+      </a>
+    </header>
+
+    <input
+      type="text"
+      id="searchInput"
+      class="search-bar"
+      placeholder="Filter circuits (e.g., BJT, MOSFET, Op-Amp)..."
+      aria-label="Filter circuits"
+    />
+
+    <main class="grid" id="projectGrid"></main>
+  </div>
+
+  <div class="modal" id="imageModal" onclick="this.classList.remove('open')">
+    <img id="modalImg" src="" alt="Enlarged schematic preview" />
+  </div>
+
+  <script>
+    // Folder containing your .pdsprj files
+    const PROJECT_FOLDER = "pdsprj files";
+
+    // Add or edit your projects here
+    const projects = [
+      {
+        title: "BJT as Amplifier",
+        file: "BJT as amplifier.pdsprj",
+        image: "images/bjt-as-amplifier.png",
+        description: "Bipolar Junction Transistor signal amplification circuit and waveform analysis."
+      },
+      {
+        title: "BJT Circuit",
+        file: "bjt.pdsprj",
+        image: "images/bjt.png",
+        description: "Bipolar Junction Transistor biasing and switching characteristics simulation."
+      },
+      {
+        title: "Clipper Circuit",
+        file: "clipper circuit.pdsprj",
+        image: "images/clipper-circuit.png",
+        description: "Diode waveform shaping circuit that clips voltage peaks at set thresholds."
+      },
+      {
+        title: "Gas Sensor Simulation",
+        file: "gas sensor.pdsprj",
+        image: "images/gas-sensor.png",
+        description: "Gas detection sensor interfacing and threshold alert circuit."
+      },
+      {
+        title: "Instrumentation Amplifier",
+        file: "instrumentation amplifier.pdsprj",
+        image: "images/instrumentation-amplifier.png",
+        description: "High input-impedance differential amplifier for low-level sensor signals."
+      },
+      {
+        title: "Inverting Summing Amplifier (Op-Amp)",
+        file: "inverting summing amplifier opamp.pdsprj",
+        image: "images/inverting-summing-amplifier.png",
+        description: "Operational amplifier configuration combining multiple inverted input voltages."
+      },
+      {
+        title: "Non-Inverting Summing Amplifier (Op-Amp)",
+        file: "non-inverting summing amplifier opamp.pdsprj",
+        image: "images/non-inverting-summing-amplifier.png",
+        description: "Operational amplifier configuration summing multiple non-inverted inputs."
+      },
+      {
+        title: "Non-Linear Applications of Op-Amp",
+        file: "non_linear_app_of_opamp.pdsprj",
+        image: "images/non-linear-opamp.png",
+        description: "Non-linear operational amplifier circuits such as comparators or precision rectifiers."
+      },
+      {
+        title: "Op-Amp Integrator",
+        file: "opamp intigrator.pdsprj",
+        image: "images/opamp-integrator.png",
+        description: "Operational amplifier integrator circuit producing an output proportional to input integral."
+      },
+      {
+        title: "MOSFET Circuit 1",
+        file: "mosfet.pdsprj",
+        image: "images/mosfet.png",
+        description: "MOSFET switching and drain-source characteristic simulation."
+      },
+      {
+        title: "MOSFET Circuit 2",
+        file: "mosfet2.pdsprj",
+        image: "images/mosfet2.png",
+        description: "MOSFET biasing and load driver configuration."
+      },
+      {
+        title: "MOSFET Circuit 3",
+        file: "mosfet3.pdsprj",
+        image: "images/mosfet3.png",
+        description: "Advanced MOSFET circuit application and signal response."
+      },
+      {
+        title: "Lab Tests",
+        file: "labtsts.pdsprj",
+        image: "images/labtsts.png",
+        description: "Experimental lab circuit verification and oscilloscope measurements."
+      },
+      {
+        title: "General Proteus Project",
+        file: "New Project.pdsprj",
+        image: "images/new-project.png",
+        description: "Custom schematic and component testing workspace in Proteus."
+      }
+    ];
+
+    // Fallback graphic shown until you upload the matching screenshot
+    function fallbackImage(imagePath) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380'>
+        <rect width='100%' height='100%' fill='#0b1120'/>
+        <text x='50%' y='46%' fill='#64748b' font-family='sans-serif' font-size='18' text-anchor='middle'>No preview uploaded yet</text>
+        <text x='50%' y='56%' fill='#38bdf8' font-family='monospace' font-size='14' text-anchor='middle'>Upload: ${imagePath}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const grid = document.getElementById("projectGrid");
+    const modal = document.getElementById("imageModal");
+    const modalImg = document.getElementById("modalImg");
+
+    function renderProjects(filter = "") {
+      const query = filter.toLowerCase();
+      grid.innerHTML = "";
+
+      projects
+        .filter(p =>
+          p.title.toLowerCase().includes(query) ||
+          p.file.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query)
+        )
+        .forEach(project => {
+          const fileUrl = `${encodeURIComponent(PROJECT_FOLDER)}/${encodeURIComponent(project.file)}`;
+
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <img
+              src="${project.image}"
+              alt="${project.title} schematic"
+              loading="lazy"
+              onerror="this.onerror=null; this.src='${fallbackImage(project.image)}';"
+            />
+            <div class="card-body">
+              <h2 class="card-title">${project.title}</h2>
+              <p class="card-desc">${project.description}</p>
+              <div class="file-tag">${project.file}</div>
+              <a class="download-btn" href="${fileUrl}" download="${project.file}">
+                &#11015; Download .pdsprj
+              </a>
+            </div>
+          `;
+
+          card.querySelector("img").addEventListener("click", (e) => {
+            modalImg.src = e.target.src;
+            modal.classList.add("open");
+          });
+
+          grid.appendChild(card);
+        });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      renderProjects(e.target.value);
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>
